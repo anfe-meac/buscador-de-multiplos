@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de Mínimo Común Múltiplo</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f8ff;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: #0056b3;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        p.subtitle {
+            color: #555;
+            margin-bottom: 25px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        .app-container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 950px;
+            box-sizing: border-box;
+        }
+
+        /* --- CONTROLES DE ENTRADA --- */
+        .input-section {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            background: #e9ecef;
+            padding: 20px;
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #495057;
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 10px;
+            font-size: 1.2rem;
+            border: 2px solid #ced4da;
+            border-radius: 8px;
+            text-align: center;
+            outline: none;
+        }
+        input[type="number"]:focus {
+            border-color: #007bff;
+        }
+
+        .btn-calc {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            box-shadow: 0 4px 6px rgba(40, 167, 69, 0.2);
+        }
+        .btn-calc:hover { background: #218838; }
+        .btn-calc:active { transform: translateY(2px); }
+
+        /* --- LEYENDA --- */
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #dee2e6;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #495057;
+        }
+        .circle-demo {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .demo-common {
+            border: 3px solid #17a2b8;
+            background-color: #e0f7fa;
+        }
+        .demo-mcm {
+            border: 4px solid #dc3545;
+            background-color: #f8d7da;
+        }
+
+        /* --- ZONA DE RESULTADOS --- */
+        .results-section {
+            display: flex;
+            flex-direction: column;
+            gap: 30px; /* Un poco más de espacio entre las filas */
+        }
+
+        .number-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            overflow-x: auto;
+            padding-bottom: 15px; /* Espacio para la animación de pulso */
+        }
+
+        .row-label {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #0056b3;
+            min-width: 150px;
+            text-align: right;
+            margin-top: 20px; /* Para alinear con el círculo, no con la etiqueta */
+        }
+
+        .multiple-list {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* NUEVO: Contenedor para la etiqueta x1, x2 y el círculo */
+        .multiple-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .multiplier-label {
+            font-size: 0.9rem;
+            color: #6c757d;
+            font-weight: bold;
+            background: #f8f9fa;
+            padding: 2px 6px;
+            border-radius: 4px;
+            border: 1px solid #dee2e6;
+        }
+
+        .number-circle {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #495057;
+            transition: all 0.3s ease;
+        }
+
+        /* Destacados */
+        .number-circle.is-common {
+            border: 3px solid #17a2b8; /* Azul claro */
+            background-color: #e0f7fa;
+            color: #0c5460;
+        }
+
+        .number-circle.is-mcm {
+            border: 4px solid #dc3545; /* Rojo */
+            background-color: #f8d7da;
+            color: #721c24;
+            transform: scale(1.15);
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.3);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+
+        /* --- CONCLUSIÓN --- */
+        .conclusion {
+            margin-top: 30px;
+            padding: 20px;
+            background: #d4edda;
+            border: 2px solid #c3e6cb;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.5rem;
+            color: #155724;
+            display: none;
+        }
+        
+        .conclusion.warning {
+            background: #fff3cd;
+            border-color: #ffeeba;
+            color: #856404;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Buscador de Múltiplos</h1>
+    <p class="subtitle">Ingresa dos números para generar sus primeros 12 múltiplos y descubrir su Mínimo Común Múltiplo.</p>
+
+    <div class="app-container">
+        
+        <div class="input-section">
+            <div class="input-group">
+                <label for="num1">Número 1:</label>
+                <input type="number" id="num1" min="1" max="100" value="4">
+            </div>
+            <div class="input-group">
+                <label for="num2">Número 2:</label>
+                <input type="number" id="num2" min="1" max="100" value="6">
+            </div>
+            <button class="btn-calc" onclick="calcularMCM()">Generar Listas</button>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="circle-demo demo-common"></div> Múltiplos Comunes
+            </div>
+            <div class="legend-item">
+                <div class="circle-demo demo-mcm"></div> Mínimo Común Múltiplo (mcm)
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div class="number-row">
+                <div class="row-label" id="label1">Múltiplos de -:</div>
+                <div class="multiple-list" id="list1">
+                    </div>
+            </div>
+
+            <div class="number-row">
+                <div class="row-label" id="label2">Múltiplos de -:</div>
+                <div class="multiple-list" id="list2">
+                    </div>
+            </div>
+        </div>
+
+        <div class="conclusion" id="conclusionBox">
+            </div>
+
+    </div>
+
+    <script>
+        function calcularMCM() {
+            // 1. Obtener valores de los inputs
+            const n1 = parseInt(document.getElementById('num1').value);
+            const n2 = parseInt(document.getElementById('num2').value);
+
+            if (isNaN(n1) || isNaN(n2) || n1 <= 0 || n2 <= 0) {
+                alert("Por favor, ingresa números válidos mayores a cero.");
+                return;
+            }
+
+            // 2. Generar las listas de los primeros 12 múltiplos
+            let multiplos1 = [];
+            let multiplos2 = [];
+
+            for (let i = 1; i <= 12; i++) {
+                multiplos1.push(n1 * i);
+                multiplos2.push(n2 * i);
+            }
+
+            // 3. Encontrar los comunes
+            let comunes = multiplos1.filter(num => multiplos2.includes(num));
+
+            // 4. Encontrar el Mínimo Común Múltiplo
+            let mcm = comunes.length > 0 ? Math.min(...comunes) : null;
+
+            // 5. Renderizar en pantalla
+            document.getElementById('label1').innerText = `Múltiplos de ${n1}:`;
+            document.getElementById('label2').innerText = `Múltiplos de ${n2}:`;
+
+            dibujarLista('list1', multiplos1, comunes, mcm);
+            dibujarLista('list2', multiplos2, comunes, mcm);
+
+            // 6. Mostrar Conclusión
+            const conclusionBox = document.getElementById('conclusionBox');
+            conclusionBox.style.display = 'block';
+
+            if (mcm !== null) {
+                conclusionBox.className = 'conclusion';
+                conclusionBox.innerHTML = `El <strong>mcm(${n1}, ${n2})</strong> es <strong>${mcm}</strong>`;
+            } else {
+                conclusionBox.className = 'conclusion warning';
+                conclusionBox.innerHTML = `¡Uy! Estos números no tienen múltiplos comunes en sus primeros 12 intentos. ¡Prueba con otros números!`;
+            }
+        }
+
+        function dibujarLista(containerId, arrayMultiplos, arrayComunes, mcm) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = ''; // Limpiar lista anterior
+
+            // Usamos el index (0 a 11) para generar el factor (x1 a x12)
+            arrayMultiplos.forEach((num, index) => {
+                // Contenedor vertical para cada ítem (etiqueta + círculo)
+                const wrapper = document.createElement('div');
+                wrapper.className = 'multiple-item';
+
+                // Crear la etiqueta del factor multiplicador (x1, x2...)
+                const label = document.createElement('div');
+                label.className = 'multiplier-label';
+                label.innerText = `x${index + 1}`;
+
+                // Crear el círculo con el múltiplo
+                const div = document.createElement('div');
+                div.className = 'number-circle';
+                div.innerText = num;
+
+                // Asignar clases si es común o si es el MCM
+                if (num === mcm) {
+                    div.classList.add('is-mcm');
+                } else if (arrayComunes.includes(num)) {
+                    div.classList.add('is-common');
+                }
+
+                // Ensamblar todo
+                wrapper.appendChild(label);
+                wrapper.appendChild(div);
+                container.appendChild(wrapper);
+            });
+        }
+
+        // Ejecutar una vez al cargar la página para mostrar el ejemplo
+        window.onload = calcularMCM;
+
+    </script>
+</body>
+</html>
